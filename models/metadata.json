@@ -1,9 +1,9 @@
 {
   "format": "keras",
-  "timesteps": 4,
-  "features_per_step": 3,
+  "timesteps": 5,
+  "features_per_step": 2,
   "input_shape": [
-    4,
-    3
+    5,
+    2
   ]
 }

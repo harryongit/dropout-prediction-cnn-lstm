@@ -81,12 +81,14 @@ def main():
     X_train_seq = X_train_scaled2d.reshape(X_train_scaled2d.shape[0], timesteps, n_features_per_step)
     X_test_seq = X_test_scaled2d.reshape(X_test_scaled2d.shape[0], timesteps, n_features_per_step)
     os.makedirs(os.path.join("data", "processed"), exist_ok=True)
+
+    X_train_bal, y_train_bal = apply_smote(X_train_seq, y_train)
     np.save(os.path.join("data", "processed", "X_train_processed.npy"), X_train_seq)
     np.save(os.path.join("data", "processed", "y_train_processed.npy"), y_train_bal)
     np.save(os.path.join("data", "processed", "X_test_processed.npy"), X_test_seq)
     np.save(os.path.join("data", "processed", "y_test_processed.npy"), y_test)
 
-    X_train_bal, y_train_bal = apply_smote(X_train_seq, y_train)
+    
     print(f" X_train shape: {X_train_bal.shape}")
     print(f" X_test shape: {X_test_seq.shape}")
 
