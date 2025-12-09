@@ -1,11 +1,11 @@
 # CNN‑LSTM Dropout Prediction
 
-Predicts student dropout risk using a hybrid CNN‑LSTM that models both feature interactions and temporal patterns. Includes a full training pipeline, metrics, saved visualizations, and a Streamlit dashboard.
+Predicts student dropout risk using a hybrid CNN‑LSTM that models both feature interactions and temporal patterns. The repo provides a reproducible training pipeline, saved artifacts, and a Streamlit dashboard with live plots and tables.
 
 **Highlights**
-- End‑to‑end pipeline with data generation, scaling, SMOTE, reshaping to sequences, training, and evaluation
-- TensorFlow model with automatic scikit‑learn fallback when TensorFlow is unavailable
-- Saved artifacts for reproducible results and a one‑click dashboard
+- End‑to‑end pipeline: data generation → scaling → SMOTE → sequence reshape → training → evaluation
+- TensorFlow model with automatic scikit‑learn fallback if TensorFlow is unavailable
+- Persisted artifacts for easy inspection and sharing; dashboard renders live or from saved files
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ python -m venv .venv
 ```
 python -m pip install -r requirements.txt
 ```
-- Train the model
+- Train the model (saves models, metrics, and visualizations)
 ```
 python -m src.train
 ```
@@ -27,52 +27,57 @@ python -m src.train
 python -m streamlit run demo\app.py
 ```
 
-## Results
+## Results (from repo outputs)
 
-- Final metrics (from `results/final_metrics.json`):
-  - Accuracy: 0.853
-  - Precision: 0.465
-  - Recall: 0.915
-  - F1‑score: 0.616
-  - AUC‑ROC: 0.951
-  - Specificity: 0.844
-- Confusion matrix (from `results/metrics.json`):
-  - [[735, 136], [11, 118]] where rows are `[Non‑Dropout, Dropout]`
-- Comparison vs baseline DNN (from `results/model_comparison.json`):
-  - Baseline shows higher accuracy and precision
-  - CNN‑LSTM improves recall significantly (+0.155), useful when catching at‑risk students is prioritized
+- Final metrics (`results/final_metrics.json`):
+  - Accuracy: `0.853`
+  - Precision: `0.4646`
+  - Recall: `0.9147`
+  - F1‑score: `0.6162`
+  - AUC‑ROC: `0.9507`
+  - Specificity: `0.8439`
+- Confusion matrix (`results/metrics.json`):
+  - `[[735, 136], [11, 118]]` with rows `[Non‑Dropout, Dropout]`
+  - True negatives `735`, false positives `136`, false negatives `11`, true positives `118`
+- Baseline vs CNN‑LSTM (`results/model_comparison.json`):
+  - Accuracy: baseline `0.901` → cnn_lstm `0.853` (−0.048)
+  - Precision: baseline `0.590` → cnn_lstm `0.465` (−0.126)
+  - Recall: baseline `0.760` → cnn_lstm `0.915` (+0.155)
+  - F1‑score: baseline `0.664` → cnn_lstm `0.616` (−0.048)
+  - AUC‑ROC: baseline `0.958` → cnn_lstm `0.951` (−0.007)
+  - Specificity: cnn_lstm `0.844` (baseline N/A)
 
-### Visualization
+### Visualizations
 
-- Composite results image: `results/model_results_complete.png`
-- The Streamlit dashboard reproduces these plots and tables live:
-  - Training loss and accuracy over epochs
-  - Confusion matrix, ROC curve, Precision‑Recall curve
-  - Feature analysis table (top numeric features correlated with target)
-  - Performance comparison table (baseline vs CNN‑LSTM)
+- Composite figure saved to `results/model_results_complete.png` showing:
+  - Training loss over epochs and validation loss
+  - Training accuracy and validation accuracy
+  - Confusion matrix heatmap
+  - ROC curve with AUC and random classifier reference
+- Streamlit dashboard reproduces these and adds Precision‑Recall curve, Feature Analysis, and Performance Comparison tables.
 
-## What Gets Saved
+## Saved Artifacts
 
 - Models
   - `models/cnn_lstm.keras` (TensorFlow) or `models/cnn_lstm.joblib` (fallback)
-  - `models/final_cnn_lstm_model.h5` and `models/best_cnn_lstm_model.h5` when using TensorFlow
-  - `models/metadata.json` with input shape and timesteps
+  - `models/final_cnn_lstm_model.h5`, `models/best_cnn_lstm_model.h5` (TensorFlow runs)
+  - `models/metadata.json` (timesteps, features_per_step, input_shape)
 - Results
-  - `results/metrics.json` and `results/final_metrics.json`
-  - `results/model_results_complete.png` (composite figure)
-  - `results/model_comparison.json` (baseline vs CNN‑LSTM)
-  - `results/training_history.csv` (per‑epoch metrics)
-  - `results/real_time_predictions.csv` (sample predictions)
+  - `results/metrics.json`, `results/final_metrics.json`
+  - `results/model_results_complete.png`
+  - `results/model_comparison.json`
+  - `results/training_history.csv` (per‑epoch metrics used in dashboard)
+  - `results/real_time_predictions.csv` (sample predictions for demo)
 - Data
   - `data/raw/student_data_raw.csv` (synthetic raw dataset)
-  - `data/processed/*.npy` (train/test arrays)
+  - `data/processed/*.npy` (train/test arrays consumed by the dashboard)
 
 ## Dashboard
 
 - Start with `python -m streamlit run demo\app.py`
-- Loads the trained model automatically from `models/`
-- Shows the composite results if `data/processed` and `results/training_history.csv` exist
-- Falls back to saved image and metrics when processed arrays aren’t present
+- Automatically loads the trained model from `models/`
+- Shows the composite results when `data/processed` arrays and `results/training_history.csv` exist
+- Falls back to saved image and metrics if processed arrays are missing
 
 ## Architecture
 
@@ -104,9 +109,15 @@ python -m streamlit run demo\app.py
 ```
 dropout-prediction-cnn-lstm/
 ├─ config/
+├─ data/
 ├─ demo/
+├─ docs/
 ├─ models/
 ├─ results/
 ├─ src/
 └─ tests/
 ```
+
+## Model Results
+
+![Model Results](results/model_results_complete.png)
