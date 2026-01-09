@@ -20,14 +20,14 @@ if os.path.exists(model_path):
     try:
         from src.predict import load_model as load_any
         model = load_any(model_path)
-        st.success(f"Loaded model: {model_path}")
+        st.success(f"Loaded model: {model_path} (type: {type(model)})")
     except Exception as e:
         st.error(f"Failed to load model: {e}")
 elif os.path.exists(os.path.join("models", "cnn_lstm.joblib")):
     try:
         from src.predict import load_model as load_any
         model = load_any(os.path.join("models", "cnn_lstm.joblib"))
-        st.success("Loaded model: models/cnn_lstm.joblib")
+        st.success(f"Loaded model: models/cnn_lstm.joblib (type: {type(model)})")
     except Exception as e:
         st.error(f"Failed to load model: {e}")
 else:
@@ -123,9 +123,15 @@ if show_composite:
     import seaborn as sns
     from sklearn.metrics import roc_curve, auc, confusion_matrix
     from src.predict import predict as predict_any
-    pred, prob = predict_any(model, Xt)
-    prob = prob.reshape(-1)
-    pred = pred.reshape(-1)
+    if model is None:
+        st.error("Model not loaded; cannot compute predictions for Model Results. Run `python src/train.py` or place a model in the `models/` directory.")
+        # Use placeholders so the rest of the UI can render without crashing
+        prob = np.zeros(len(yt))
+        pred = np.zeros(len(yt), dtype=np.int32)
+    else:
+        pred, prob = predict_any(model, Xt)
+        prob = prob.reshape(-1)
+        pred = pred.reshape(-1)
     cm = confusion_matrix(yt, pred)
     fpr, tpr, _ = roc_curve(yt, prob)
     roc_auc = auc(fpr, tpr)
@@ -169,9 +175,14 @@ if not show_composite:
     col1, col2 = st.columns(2)
     if Xt is not None and yt is not None:
         from src.predict import predict as predict_any
-        pred, prob = predict_any(model, Xt)
-        prob = prob.reshape(-1)
-        pred = pred.reshape(-1)
+        if model is None:
+            st.error("Model not loaded; cannot compute evaluation predictions. Run training or place a model in `models/`.")
+            prob = np.zeros(len(yt))
+            pred = np.zeros(len(yt), dtype=np.int32)
+        else:
+            pred, prob = predict_any(model, Xt)
+            prob = prob.reshape(-1)
+            pred = pred.reshape(-1)
         with col1:
             st.markdown("Confusion Matrix")
             cm = confusion_matrix(yt, pred)

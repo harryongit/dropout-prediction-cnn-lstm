@@ -1,5 +1,5 @@
 {
-  "format": "keras",
+  "format": "joblib",
   "timesteps": 5,
   "features_per_step": 2,
   "input_shape": [
